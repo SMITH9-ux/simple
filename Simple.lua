@@ -436,8 +436,8 @@ function Tab:CreateSlider(info)
     corner(fill, 8)
 
     local function draw()
-        local baseName = originals[head] or info.Name
-        if lookup[baseName] then
+        local baseName = (originals and originals[head]) or info.Name
+        if lookup and lookup[baseName] then
             originals[head] = baseName
             local langIdx = Lib.Language == "English" and 1 or 2
             baseName = lookup[baseName][langIdx]
