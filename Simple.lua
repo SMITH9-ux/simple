@@ -436,20 +436,9 @@ function Tab:CreateSlider(info)
     corner(fill, 8)
 
     local function draw()
-        local baseName = (originals and originals[head]) or info.Name
-        if lookup and lookup[baseName] then
-            originals[head] = baseName
-            local langIdx = Lib.Language == "English" and 1 or 2
-            baseName = lookup[baseName][langIdx]
-        end
-        head.Text = baseName .. ": " .. value .. (info.Suffix or "")
+        head.Text = info.Name .. ": " .. value .. (info.Suffix or "")
         fill.Size = u2((value - min) / (max - min), 0, 1, 0)
     end
-    head:GetPropertyChangedSignal("Text"):Connect(function()
-        if not head.Text:find(": " .. tostring(value), 1, true) then
-            draw()
-        end
-    end)
     local function set(x)
         local alpha = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
         value = math.clamp(min + math.floor(alpha * (max - min) / step + 0.5) * step, min, max)
@@ -549,104 +538,58 @@ end))
 
 -- Pilihan bahasa: {English, Indonesia}
 local WORDS = {
-    -- Tabs & Sections
-    {"Auto Farm", "Auto Farm"},
-    {"Movement", "Gerak"},
-    {"Tools", "Alat"},
-    {"Info", "Info"},
-    {"Settings", "Pengaturan"},
-    {"Language", "Bahasa"},
-    {"Choose display language", "Pilih bahasa tampilan"},
-    {"Base", "Base"},
-    {"Debug", "Debug"},
-    {"Stages", "Stage"},
-
-    -- Toggles, Sliders, Dropdowns, Buttons (Names)
-    {"Max Hits", "Maks Pukulan"},
-    {"Item Yang Diambil", "Item Yang Diambil"},
-    {"Items To Collect", "Item Yang Diambil"},
-    {"Auto Sell Rarity", "Auto Jual Rarity"},
-    {"Rarity Yang Dijual", "Rarity Yang Dijual"},
-    {"Rarities To Sell", "Rarity Yang Dijual"},
-    {"Auto Sell", "Auto Jual"},
-    {"Auto Fuse", "Auto Fuse"},
-    {"Auto Best Place", "Auto Taruh Terbaik"},
-    {"Auto Unlock Arms", "Auto Buka Arm"},
-    {"Auto Buy Upgrades", "Auto Beli Upgrade"},
-    {"Upgrade List", "Daftar Upgrade"},
-    {"Auto Upgrade Plot", "Auto Upgrade Plot"},
-    {"Auto Rebirth", "Auto Rebirth"},
-    {"Move Mode", "Mode Gerak"},
-    {"Tween Speed", "Kecepatan Tween"},
-    {"Set Base Here", "Set Base di Sini"},
-    {"Teleport To Base", "Teleport ke Base"},
-    {"Bank Now", "Simpan Sekarang"},
-    {"Place Best Now", "Taruh Terbaik Sekarang"},
-    {"Sell All Now", "Jual Semua Sekarang"},
-    {"Equip Best Arm", "Pakai Arm Terbaik"},
-    {"Dump Treasures", "Cetak Daftar Item"},
-    {"Dump Doors", "Cetak Data Pintu"},
-    {"Dump PlayerData", "Cetak Data Pemain"},
-    {"Dump Carried / Inventory", "Cetak Tas & Inventory"},
-    {"Reset Stage Pointer", "Reset Urutan Stage"},
-    {"Cek Pickup", "Cek Pickup"},
-    {"Check Pickup", "Cek Pickup"},
-
-    -- Button Interact Labels
-    {"Set", "Set"},
-    {"Go", "Ke Base"},
-    {"Bank", "Simpan"},
-    {"Place", "Taruh"},
-    {"Sell", "Jual"},
-    {"Equip", "Pakai"},
-    {"Dump", "Cetak"},
-    {"Reset", "Reset"},
-    {"Cek", "Cek"},
-    {"Check", "Cek"},
-    {"Run", "Jalankan"},
-
-    -- Descriptions
     {"Farm, wait 1 second, sell, then farm again", "Farm, tunggu 1 detik, jual, lalu farm lagi"},
-    {"Doors needing more hits than this are skipped", "Pintu yang butuh pukulan lebih dari ini dilewati"},
     {"Breaks doors, picks up best treasures, goes to base, then repeats", "Pukul pintu, ambil item terbaik, balik ke base, lalu ulangi"},
-    {"Choose rarities to collect (multiple allowed)", "Pilih rarity yang mau diambil (bisa lebih dari satu)"},
-    {"Sells items of the chosen rarities (Favorites are kept)", "Menjual item dengan rarity yang dipilih (Favorite tidak dijual)"},
-    {"Used by Auto Sell Rarity", "Dipakai oleh Auto Sell Rarity"},
     {"Sells your items after each farm round", "Menjual item setelah tiap putaran farm"},
-    {"Fuses 3 matching items, repeats every 1 second", "Fuse 3 item yang sama, diulang tiap 1 detik"},
-    {"Places your best items on the plot every 1 second", "Menaruh item terbaik di plot setiap 1 detik"},
     {"Buys and equips the next arm when you have enough cash", "Beli dan pakai arm berikutnya saat uang cukup"},
     {"Buys the selected upgrades when you have enough cash", "Beli upgrade yang dipilih saat uang cukup"},
+    {"Upgrade List", "Daftar Upgrade"},
     {"Choose which upgrades to buy automatically", "Pilih upgrade yang dibeli otomatis"},
     {"Upgrades your plot when you have enough cash", "Upgrade plot saat uang cukup"},
     {"Rebirths when you have enough cash", "Rebirth saat uang cukup"},
+    {"Move Mode", "Mode Gerak"},
     {"Choose how your character moves", "Pilih cara karakter bergerak"},
+    {"Tween Speed", "Kecepatan Tween"},
     {"How fast you move when Tween mode is on", "Kecepatan gerak saat mode Tween aktif"},
+    {"Set Base Here", "Set Base di Sini"},
     {"Saves your current position as your base", "Simpan posisi sekarang sebagai base"},
+    {"Teleport To Base", "Teleport ke Base"},
     {"Moves you back to your saved base", "Kembali ke base yang disimpan"},
+    {"Bank Now", "Simpan Sekarang"},
     {"Goes to base and waits for items to be banked", "Ke base dan tunggu item tersimpan"},
+    {"Place Best Now", "Taruh Terbaik Sekarang"},
     {"Places your best items on the plot", "Taruh item terbaik di plot"},
+    {"Sell All Now", "Jual Semua Sekarang"},
     {"Sells all sellable items and waits until sold", "Jual semua item yang bisa dijual"},
+    {"Equip Best Arm", "Pakai Arm Terbaik"},
     {"Equips the strongest arm you own", "Pakai arm terkuat yang dimiliki"},
     {"Prints the treasure list to the console", "Cetak daftar item ke console"},
     {"Prints door health and hits needed to the console", "Cetak darah pintu dan jumlah pukulan ke console"},
     {"Prints your player data to the console", "Cetak data pemain ke console"},
     {"Prints carried items and banked inventory to the console", "Cetak item dibawa dan tersimpan ke console"},
+    {"Reset Stage Pointer", "Reset Stage"},
     {"Starts the stage progress again from Stage 1", "Mulai lagi dari Stage 1"},
-    {"Stand near the item that failed, then press", "Berdiri di dekat item yang gagal, lalu tekan"},
-
-    -- Info Tab Titles & Content
-    {"Status", "Status"},
+    {"Fixed settings", "Pengaturan tetap"},
     {"Stage Info", "Info Stage"},
-    {"Fixed settings", "Pengaturan Tetap"},
+    {"Movement", "Gerak"},
     {"Arms info", "Info Arm"},
     {"Upgrades info", "Info Upgrade"},
-    {"Auto Sell info", "Info Auto Jual"},
+    {"Auto Sell info", "Info Auto Sell"},
     {"Movement info", "Info Gerak"},
     {"Buys the next arm when cash is enough, equips it right away, and keeps the best arm equipped. Skips Robux-only arms.", "Beli arm berikutnya saat uang cukup dan selalu pakai yang terbaik. Arm Robux dilewati."},
     {"Default list: Backpack. Pick more in the dropdown. Every buy is checked by level change.", "Default: Backpack. Pilih lainnya di dropdown. Tiap pembelian dicek dari perubahan level."},
     {"After each farm round: go to base, place best items, wait 1 second, sell the rest, wait until sold, then farm again. Favorites and Exclusive items are never sold.", "Setelah tiap putaran: ke base, taruh item terbaik, jual sisanya, lalu farm lagi. Item Favorite dan Exclusive tidak dijual."},
     {"Hold Time = 0.15 (fixed). Farming pauses automatically while Jailed or Ziplining.", "Hold Time = 0.15 (tetap). Farm berhenti sementara saat di penjara atau zipline."},
+    {"Doors needing more hits than this are skipped", "Pintu yang butuh pukulan lebih dari ini dilewati"},
+    {"Items To Collect", "Item Yang Diambil"},
+    {"Choose rarities to collect (multiple allowed)", "Pilih rarity yang mau diambil (bisa lebih dari satu)"},
+    {"Sells items of the chosen rarities (Favorites are kept)", "Menjual item dengan rarity yang dipilih (Favorite tidak dijual)"},
+    {"Rarities To Sell", "Rarity Yang Dijual"},
+    {"Used by Auto Sell Rarity", "Dipakai oleh Auto Sell Rarity"},
+    {"Fuses 3 matching items, repeats every 1 second", "Fuse 3 item yang sama, diulang tiap 1 detik"},
+    {"Places your best items on the plot every 1 second", "Menaruh item terbaik di plot setiap 1 detik"},
+    {"Check Pickup", "Cek Pickup"},
+    {"Stand near the item that failed, then press", "Berdiri di dekat item yang gagal, lalu tekan"},
 }
 local lookup = {}
 for _, w in ipairs(WORDS) do
@@ -729,8 +672,6 @@ local PHRASES = {
     {"DataAggregation not found, using Config.Arms power", "DataAggregation tidak ditemukan, memakai power Config.Arms"},
     {"Data Missing", "Data Tidak Ada"},
     {"Remote Missing", "Remote Tidak Ada"},
-    {"Max Hits = slider | Min Stage = 1 | Max Stage = ", "Maks Pukulan = slider | Stage Min = 1 | Stage Maks = "},
-    {" | Capacity = Backpack upgrade | Delay = 0.4 | Hold Time = 0.15 | Sell Wait = 1s", " | Kapasitas = Upgrade Backpack | Jeda = 0.4 | Tahan = 0.15 | Tunggu Jual = 1d"},
 }
 table.sort(PHRASES, function(a, b) return #a[1] + #a[2] > #b[1] + #b[2] end)
 
@@ -989,7 +930,6 @@ end
 local MainTab = Gui:CreateTab("Auto Farm")
 local MoveTab = Gui:CreateTab("Movement")
 local ToolTab = Gui:CreateTab("Tools")
-local SettingsTab = Gui:CreateTab("Settings")
 
 local _, _, _, StatusCtl = Gui:CreateSettingsParagraph{Title = "Status", Content = "Idle"}
 local _, _, _, InfoCtl = Gui:CreateSettingsParagraph{Title = "Stage Info", Content = "-"}
@@ -2580,6 +2520,14 @@ Gui:CreateSettingsParagraph{
     Content = "Hold Time = 0.15 (fixed). Farming pauses automatically while Jailed or Ziplining."
 }
 
+MainTab:CreateDropdown{
+    Name = "Bahasa / Language",
+    Flag = "Language",
+    Options = {"Indonesia", "English"},
+    CurrentOption = "Indonesia",
+    Callback = function(v) Gui:SetLanguage(v) end
+}
+
 MainTab:CreateSection({Name = "Auto Farm", Description = "Farm, wait 1 second, sell, then farm again"})
 
 MainTab:CreateSlider{
@@ -2964,15 +2912,4 @@ if not DataAgg then
     notify("Data Missing", "DataAggregation not found, using Config.Arms power")
 end
 
-local initialLang = Gui._savedFlags.Language or "Indonesia"
-SettingsTab:CreateSection("Settings")
-SettingsTab:CreateDropdown{
-    Name = "Language",
-    Description = "Choose display language",
-    Flag = "Language",
-    Options = {"Indonesia", "English"},
-    CurrentOption = initialLang,
-    Callback = function(v) Gui:SetLanguage(v) end
-}
-
-Gui:SetLanguage(initialLang)
+Gui:SetLanguage(Gui._savedFlags.Language or "Indonesia")
